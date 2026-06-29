@@ -42,13 +42,11 @@ The HTML game logic is embedded directly into the executable as a binary resourc
 #### B. C Host Compilation
 The host uses standard COM interfaces. Ensure you link against the necessary libraries.
 
-```bash
-clang game.c game.res -o HyperGridDefender.exe ^
-  -lole32 -loleaut32 -luuid -lWebView2Loader ^
-  -DUNICODE -D_UNICODE -mwindows
+```powershell
+clang "@game.response"
 ```
 
-*Note: The provided code uses `clang "@game.response"` suggesting a response file for complex linking flags. Ensure `WebView2Loader.dll` is present in the output directory or statically linked.*
+The response file builds `game.exe` and links the checked-in resource output (`game.res`). Ensure the WebView2 SDK path in `_env.cmd` matches the installed NuGet package version before running `_build.cmd`.
 
 ---
 

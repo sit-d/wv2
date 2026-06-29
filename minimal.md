@@ -27,10 +27,10 @@ This sample intentionally keeps the bridge simple (plain strings) to avoid JSON 
 
 ## Build And Run
 
-The build uses a clang response file for flags, include paths, and libraries:
+The build uses the checked-in clang response file for flags, include paths, and libraries:
 
 ```powershell
-clang "@webview_minimal.response"
+clang "@minimal.response"
 ```
 
 PowerShell note: arguments beginning with `@` must be quoted (or use `--%`) because `@` is the splatting operator.
@@ -38,7 +38,7 @@ PowerShell note: arguments beginning with `@` must be quoted (or use `--%`) beca
 Run:
 
 ```powershell
-.\webview_minimal.exe
+.\minimal.exe
 ```
 
 ## Benefits Of A C-First WebView2 Baseline

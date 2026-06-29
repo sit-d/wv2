@@ -46,7 +46,7 @@ WebView2 gives a native Win32/C app a modern, standards-compliant UI surface whi
 Build (PowerShell):
 
 ```powershell
-clang "@webview_advanced.response"
+clang "@advanced.response"
 ```
 
 PowerShell note: arguments beginning with `@` must be quoted (or use `--%`) because `@` is the splatting operator.
@@ -54,7 +54,7 @@ PowerShell note: arguments beginning with `@` must be quoted (or use `--%`) beca
 Run:
 
 ```powershell
-.\webview_advanced.exe
+.\advanced.exe
 ```
 
 ## UI Walkthrough
