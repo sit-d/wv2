@@ -1528,6 +1528,53 @@ static HRESULT UrlDecodeUtf8ToWideAlloc(const wchar_t* enc, size_t encLen, wchar
     return S_OK;
 }
 
+static const wchar_t* FindQueryParamValue(
+    const wchar_t* query, const wchar_t* name, size_t* outValueLen
+) {
+    if (outValueLen) {
+        *outValueLen = 0;
+    }
+    if (!query || !name || !name[0] || !outValueLen) {
+        return NULL;
+    }
+
+    size_t nameLen = wcslen(name);
+    const wchar_t* p = query;
+    if (*p == L'?') {
+        ++p;
+    }
+
+    while (*p && *p != L'#') {
+        const wchar_t* field = p;
+        const wchar_t* next = wcschr(field, L'&');
+        if (!next) {
+            next = field + wcslen(field);
+        }
+
+        const wchar_t* equals = field;
+        while (equals < next && *equals != L'=') {
+            ++equals;
+        }
+
+        if ((size_t)(equals - field) == nameLen && wcsncmp(field, name, nameLen) == 0) {
+            if (equals < next) {
+                const wchar_t* value = equals + 1;
+                *outValueLen = (size_t)(next - value);
+                return value;
+            }
+            *outValueLen = 0;
+            return equals;
+        }
+
+        if (*next != L'&') {
+            break;
+        }
+        p = next + 1;
+    }
+
+    return NULL;
+}
+
 // Strip query/fragment and normalize "https://appassets.local[/...]" into a route string.
 static BOOL GetAppRouteFromUri(const wchar_t* uri, wchar_t* outRoute, size_t cap) {
     if (!uri || !outRoute || cap == 0) {
@@ -1662,19 +1709,12 @@ static HRESULT STDMETHODCALLTYPE WebResourceRequested_Invoke(
         hr = MakeTextResponseWide(200, L"OK", L"application/json; charset=utf-8", json, &resp);
     } else if (haveRoute && _wcsicmp(route, L"/api/echo") == 0) {
         const wchar_t* q = wcschr(uri, L'?');
-        const wchar_t* textParam = NULL;
-        if (q) {
-            textParam = wcsstr(q + 1, L"text=");
-            if (textParam) {
-                textParam += 5;
-            }
-        }
+        size_t textLen = 0;
+        const wchar_t* textParam = FindQueryParamValue(q, L"text", &textLen);
 
         wchar_t* decoded = NULL;
-        if (textParam && textParam[0]) {
-            const wchar_t* end = wcschr(textParam, L'&');
-            size_t n = end ? (size_t)(end - textParam) : wcslen(textParam);
-            hr = UrlDecodeUtf8ToWideAlloc(textParam, n, &decoded);
+        if (textParam && textLen > 0) {
+            hr = UrlDecodeUtf8ToWideAlloc(textParam, textLen, &decoded);
         } else {
             hr = UrlDecodeUtf8ToWideAlloc(L"", 0, &decoded);
         }
