@@ -415,6 +415,7 @@ function update() {
                 if (ball.x > b.x && ball.x < b.x + b.w && ball.y > b.y && ball.y < b.y + b.h) {
                     ball.dy = -ball.dy;
                     b.status = 0;
+                    activeBricks--;
                     state.score += 10;
                     audio.sfx.brick();
                     createParticles(b.x + b.w/2, b.y + b.h/2, b.color);
