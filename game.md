@@ -1,8 +1,7 @@
 # HyperGrid Defender: A WebView2 Hybrid Architecture Case Study
 
-**Author:** AI Assistant  
 **Version:** 1.0  
-**Target Audience:** Windows C/C++ Developers exploring WebView2 integration.
+**Target Audience:** Windows C/C++ developers exploring WebView2 integration.
 
 ---
 
@@ -77,7 +76,7 @@ The C application is responsible for the window lifecycle, security enforcement,
     2.  `CreateCoreWebView2Controller`
     3.  `NavigateToString`
 *   **COM Management:** Uses manual COM vtable manipulation (`WebMessageHandler_Create`) rather than C++ wrappers. This reduces dependencies and demonstrates the underlying COM structure.
-*   **Resource Loading:** Loads the HTML from the PE resource section, converts UTF-8 to Wide Char, and injects it directly into the WebView memory space via `NavigateToString`. This prevents external file dependencies.
+*   **Resource Loading:** Loads the HTML from the PE resource section, converts UTF-8 to Wide Char, and injects it directly into the WebView document via `NavigateToString`. This prevents external file dependencies.
 
 ### 4.2 The Client (JavaScript / HTML5)
 The client handles all visual rendering and game logic.
@@ -103,7 +102,7 @@ Running web content inside a desktop application introduces security surface are
 | `IsWebMessageEnabled` | `TRUE` | Required for JS→C communication. |
 | `AreDefaultScriptDialogsEnabled` | `FALSE` | Prevents `alert()` boxes; forces custom UI. |
 | `IsStatusBarEnabled` | `FALSE` | Prevents URL spoofing in status bar. |
-| `AreDevToolsEnabled` | `FALSE` | **Critical:** Prevents users from inspecting/modifying game memory logic. |
+| `AreDevToolsEnabled` | `FALSE` | **Critical:** Prevents users from inspecting/modifying game runtime logic. |
 | `AreDefaultContextMenusEnabled` | `FALSE` | Prevents right-click "Inspect" or "Save As". |
 | `IsZoomControlEnabled` | `FALSE` | Ensures consistent layout scaling. |
 | `IsBuiltInErrorPageEnabled` | `FALSE` | Prevents leakage of internal error details. |
@@ -135,10 +134,10 @@ Currently, JS can tell C to close, but C cannot tell JS to update.
     ```
 
 ### 6.2 Cursor Locking (True Fullscreen)
-For immersive games, the mouse should not leave the window.
-*   **Enhancement:** Add `ClipCursor` logic to the C host.
-*   **Trigger:** When JS sends `cursor_lock`, call `ClipCursor(&rect)` and `ShowCursor(FALSE)`.
-*   **Release:** On Pause or Exit, call `ClipCursor(NULL)` to return control to the OS.
+For immersive games, the mouse should not leave the window while play is active.
+*   **Host behavior:** `SetCursorLock` in `game.c` clamps the cursor to the client rectangle with `ClipCursor(&rect)` and hides the system cursor with `ShowCursor(FALSE)`.
+*   **Trigger:** `game.html` sends `cursor_lock` when play starts or resumes, and the host applies the lock.
+*   **Release:** `game.html` sends `cursor_unlock` when play pauses, exits, or returns to the menu, and the host calls `ClipCursor(NULL)` before showing the cursor again.
 
 ### 6.3 Local Storage & Persistence
 WebView2 provides `CoreWebView2CookieManager` and local storage, but for sensitive data, use the C host.
@@ -164,8 +163,6 @@ Since the HTML is embedded, updating the game requires a new EXE.
 
 ### Attribution & Acknowledgments
 
-**Guide Author:** AI Assistant  
-**Based on Code Provided By:** User
 **Technology:** Microsoft Edge WebView2 SDK
 
 *Thank you for your time and for exploring hybrid application development. We hope this architecture serves as a solid foundation for your future Windows projects.*
